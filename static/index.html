@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-text">
+        <h1>Quote Generator</h1>
+        <p class="subtitle">Curated quotes fetched on the server and archived in your local history.</p>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <!-- Featured Quote Column -->
+      <section class="featured-section" aria-labelledby="featured-heading">
+        <h2 id="featured-heading" class="visually-hidden">Featured Quote</h2>
+
+        <article class="card quote-card" id="quote-card" aria-live="polite" aria-busy="false">
+          <div class="quote-card-top">
+            <!-- Decorative editorial quote mark -->
+            <svg class="quote-mark" width="36" height="28" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+              <path d="M14.5 16.5C14.5 21.1944 10.6944 25 6 25C2.68629 25 0 22.3137 0 19C0 15.6863 2.68629 13 6 13C6.88 13 7.715 13.19 8.468 13.53C8.82 9.4 11.41 5.6 15.2 3.5L16.5 5.8C13.85 7.45 12.1 10.05 11.8 13.05C13.45 13.8 14.5 15.05 14.5 16.5ZM34.5 16.5C34.5 21.1944 30.6944 25 26 25C22.6863 25 20 22.3137 20 19C20 15.6863 22.6863 13 26 13C26.88 13 27.715 13.19 28.468 13.53C28.82 9.4 31.41 5.6 35.2 3.5L36 5.8C33.85 7.45 32.1 10.05 31.8 13.05C33.45 13.8 34.5 15.05 34.5 16.5Z" fill="currentColor" opacity="0.16"/>
+            </svg>
+
+            <button
+              type="button"
+              class="btn-ghost copy-btn"
+              id="copy-btn"
+              aria-label="Copy quote to clipboard"
+              hidden
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+
+          <!-- Inline error notice (shown on API failure while preserving previous quote) -->
+          <div class="inline-error" id="inline-error" role="alert" hidden>
+            <div class="inline-error-body">
+              <svg class="inline-error-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <p class="inline-error-text" id="inline-error-text"></p>
+            </div>
+            <button type="button" class="btn-secondary retry-btn" id="retry-btn">Try again</button>
+          </div>
+
+          <!-- Quote content area -->
+          <div class="quote-stage" id="quote-stage">
+            <div class="quote-empty" id="quote-empty">
+              <p class="quote-empty-title">Ready for inspiration</p>
+              <p class="quote-empty-copy">Generate a quote to read it here and archive it in your history.</p>
+            </div>
+
+            <div class="quote-display" id="quote-display" hidden>
+              <blockquote class="featured-quote" id="featured-quote"></blockquote>
+              <p class="featured-author" id="featured-author"></p>
+            </div>
+          </div>
+
+          <div class="quote-card-footer">
+            <div class="quote-status" id="quote-status" aria-live="polite"></div>
+
+            <button type="button" class="btn-primary new-quote-btn" id="new-quote-btn">
+              <span class="btn-spinner" id="btn-spinner" aria-hidden="true" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+                </svg>
+              </span>
+              <svg class="btn-icon" id="btn-spark-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span id="new-quote-label">New quote</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- History Column -->
+      <section class="history-section" aria-labelledby="history-heading">
+        <div class="card history-card" id="history-card" aria-busy="true">
+          <div class="history-header">
+            <h2 id="history-heading">History</h2>
+            <span class="history-count" id="history-count">Loading...</span>
+          </div>
+
+          <!-- Skeleton placeholders while GET /history is in flight -->
+          <div class="history-skeleton" id="history-skeleton" aria-hidden="true">
+            <div class="skeleton-item">
+              <div class="skeleton-line skeleton-line-long"></div>
+              <div class="skeleton-line skeleton-line-medium"></div>
+              <div class="skeleton-line skeleton-line-short"></div>
+            </div>
+            <div class="skeleton-item">
+              <div class="skeleton-line skeleton-line-long"></div>
+              <div class="skeleton-line skeleton-line-short"></div>
+            </div>
+            <div class="skeleton-item">
+              <div class="skeleton-line skeleton-line-long"></div>
+              <div class="skeleton-line skeleton-line-medium"></div>
+              <div class="skeleton-line skeleton-line-short"></div>
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <div class="history-empty" id="history-empty" hidden>
+            <svg class="empty-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <p>No quotes yet. Generate your first one.</p>
+          </div>
+
+          <!-- Scrollable list of up to 10 saved quotes -->
+          <ul class="history-list" id="history-list" hidden></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Non-blocking toast container -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
